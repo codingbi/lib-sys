@@ -1,0 +1,2950 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智阅 · 图书管理系统</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #0f1410;
+  --bg-secondary: #161d18;
+  --bg-card: #1c261e;
+  --bg-card-hover: #232e25;
+  --bg-input: #1a231c;
+  --fg: #e8efe9;
+  --fg-secondary: #9aaa9c;
+  --fg-muted: #5e6e60;
+  --accent: #4ade80;
+  --accent-dim: #22c55e;
+  --accent-glow: rgba(74, 222, 128, 0.15);
+  --accent-glow-strong: rgba(74, 222, 128, 0.3);
+  --danger: #f87171;
+  --danger-dim: rgba(248, 113, 113, 0.15);
+  --warning: #fbbf24;
+  --warning-dim: rgba(251, 191, 36, 0.15);
+  --info: #60a5fa;
+  --info-dim: rgba(96, 165, 250, 0.15);
+  --border: #2a3a2c;
+  --border-light: #354538;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-xs: 6px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.3);
+  --shadow-lg: 0 8px 40px rgba(0,0,0,0.4);
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --font-display: 'Noto Serif SC', serif;
+  --font-body: 'Noto Sans SC', sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { font-size: 14px; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--fg);
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+/* ===== Scrollbar ===== */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--fg-muted); }
+
+/* ===== Layout ===== */
+.app-layout {
+  display: flex;
+  height: 100vh;
+  position: relative;
+}
+
+/* ===== Sidebar ===== */
+.sidebar {
+  width: 260px;
+  min-width: 260px;
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  z-index: 10;
+}
+
+.sidebar-header {
+  padding: 28px 24px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-icon {
+  width: 42px;
+  height: 42px;
+  background: linear-gradient(135deg, var(--accent), #16a34a);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: #0f1410;
+  box-shadow: 0 4px 16px rgba(74, 222, 128, 0.25);
+}
+
+.logo-text h1 {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--fg);
+  letter-spacing: 2px;
+}
+
+.logo-text p {
+  font-size: 0.75rem;
+  color: var(--fg-muted);
+  margin-top: 2px;
+  letter-spacing: 1px;
+}
+
+.sidebar-nav {
+  flex: 1;
+  padding: 16px 12px;
+  overflow-y: auto;
+}
+
+.nav-section {
+  margin-bottom: 24px;
+}
+
+.nav-section-title {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--fg-muted);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  padding: 0 12px;
+  margin-bottom: 8px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition);
+  color: var(--fg-secondary);
+  font-size: 0.92rem;
+  font-weight: 400;
+  position: relative;
+  margin-bottom: 2px;
+}
+
+.nav-item:hover {
+  background: var(--bg-card);
+  color: var(--fg);
+}
+
+.nav-item.active {
+  background: var(--accent-glow);
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 20px;
+  background: var(--accent);
+  border-radius: 0 3px 3px 0;
+}
+
+.nav-item i {
+  width: 20px;
+  text-align: center;
+  font-size: 1rem;
+}
+
+.nav-badge {
+  margin-left: auto;
+  background: var(--danger);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 10px;
+  min-width: 20px;
+  text-align: center;
+}
+
+.sidebar-footer {
+  padding: 16px 20px;
+  border-top: 1px solid var(--border);
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #4ade80, #16a34a);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: #0f1410;
+}
+
+.user-details span {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--fg);
+}
+
+.user-details small {
+  font-size: 0.72rem;
+  color: var(--fg-muted);
+}
+
+/* ===== Main Content ===== */
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+  position: relative;
+}
+
+/* Subtle background pattern */
+.main-content::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(74, 222, 128, 0.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 100%, rgba(74, 222, 128, 0.03) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ===== Top Bar ===== */
+.topbar {
+  height: 64px;
+  min-height: 64px;
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  z-index: 5;
+  background: rgba(15, 20, 16, 0.8);
+  backdrop-filter: blur(12px);
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.topbar-left h2 {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.topbar-breadcrumb {
+  font-size: 0.8rem;
+  color: var(--fg-muted);
+}
+
+.topbar-breadcrumb span {
+  color: var(--fg-secondary);
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.topbar-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 14px;
+  transition: var(--transition);
+  width: 240px;
+}
+
+.topbar-search:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.topbar-search i {
+  color: var(--fg-muted);
+  font-size: 0.85rem;
+}
+
+.topbar-search input {
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--fg);
+  font-size: 0.85rem;
+  width: 100%;
+  font-family: var(--font-body);
+}
+
+.topbar-search input::placeholder {
+  color: var(--fg-muted);
+}
+
+.topbar-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--fg-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition);
+  position: relative;
+}
+
+.topbar-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-glow);
+}
+
+.topbar-btn .badge-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  background: var(--danger);
+  border-radius: 50%;
+  border: 2px solid var(--bg-card);
+}
+
+/* ===== Page Content ===== */
+.page-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 28px 32px;
+  position: relative;
+  z-index: 1;
+}
+
+.page { display: none; }
+.page.active { display: block; animation: fadeIn 0.35s ease; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== Dashboard ===== */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 80px;
+  height: 80px;
+  border-radius: 0 var(--radius) 0 80px;
+  opacity: 0.08;
+  transition: var(--transition);
+}
+
+.stat-card:hover {
+  border-color: var(--border-light);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+
+.stat-card.green::after { background: var(--accent); }
+.stat-card.blue::after { background: var(--info); }
+.stat-card.yellow::after { background: var(--warning); }
+.stat-card.red::after { background: var(--danger); }
+
+.stat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.stat-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+}
+
+.stat-icon.green { background: var(--accent-glow); color: var(--accent); }
+.stat-icon.blue { background: var(--info-dim); color: var(--info); }
+.stat-icon.yellow { background: var(--warning-dim); color: var(--warning); }
+.stat-icon.red { background: var(--danger-dim); color: var(--danger); }
+
+.stat-trend {
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 3px 8px;
+  border-radius: 20px;
+}
+
+.stat-trend.up { background: var(--accent-glow); color: var(--accent); }
+.stat-trend.down { background: var(--danger-dim); color: var(--danger); }
+
+.stat-value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--fg);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.stat-label {
+  font-size: 0.82rem;
+  color: var(--fg-muted);
+}
+
+/* Dashboard grid */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.dashboard-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 20px;
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.card-header {
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.card-header h3 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.card-header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.card-body {
+  padding: 20px 22px;
+}
+
+/* ===== Tables ===== */
+.table-wrapper {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+thead th {
+  text-align: left;
+  padding: 12px 16px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--fg-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+tbody td {
+  padding: 14px 16px;
+  font-size: 0.88rem;
+  color: var(--fg-secondary);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+tbody tr {
+  transition: var(--transition);
+}
+
+tbody tr:hover {
+  background: var(--bg-card-hover);
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* ===== Status Badges ===== */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.76rem;
+  font-weight: 500;
+}
+
+.badge.green { background: var(--accent-glow); color: var(--accent); }
+.badge.red { background: var(--danger-dim); color: var(--danger); }
+.badge.yellow { background: var(--warning-dim); color: var(--warning); }
+.badge.blue { background: var(--info-dim); color: var(--info); }
+.badge.gray { background: rgba(255,255,255,0.06); color: var(--fg-muted); }
+
+.badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* ===== Buttons ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  font-weight: 500;
+  font-family: var(--font-body);
+  cursor: pointer;
+  transition: var(--transition);
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #0f1410;
+  border-color: var(--accent);
+}
+
+.btn-primary:hover {
+  background: #5eead4;
+  box-shadow: 0 4px 16px rgba(74, 222, 128, 0.3);
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background: var(--bg-card);
+  color: var(--fg-secondary);
+  border-color: var(--border);
+}
+
+.btn-secondary:hover {
+  border-color: var(--fg-muted);
+  color: var(--fg);
+}
+
+.btn-danger {
+  background: var(--danger-dim);
+  color: var(--danger);
+  border-color: rgba(248, 113, 113, 0.3);
+}
+
+.btn-danger:hover {
+  background: var(--danger);
+  color: #fff;
+}
+
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 0.78rem;
+}
+
+.btn-icon {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-xs);
+}
+
+/* ===== Forms ===== */
+.form-group {
+  margin-bottom: 18px;
+}
+
+.form-label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--fg-secondary);
+  margin-bottom: 6px;
+}
+
+.form-input,
+.form-select {
+  width: 100%;
+  padding: 10px 14px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--fg);
+  font-size: 0.88rem;
+  font-family: var(--font-body);
+  transition: var(--transition);
+  outline: none;
+}
+
+.form-input:focus,
+.form-select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.form-input::placeholder {
+  color: var(--fg-muted);
+}
+
+.form-select option {
+  background: var(--bg-card);
+  color: var(--fg);
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.form-row-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+}
+
+/* ===== Modal ===== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.2s ease;
+}
+
+.modal-overlay.show {
+  display: flex;
+}
+
+.modal {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  width: 560px;
+  max-width: 90vw;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+  animation: modalIn 0.3s ease;
+}
+
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.95) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.modal-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-header h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.modal-close {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-xs);
+  border: none;
+  background: var(--bg-card);
+  color: var(--fg-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+}
+
+.modal-close:hover {
+  background: var(--danger-dim);
+  color: var(--danger);
+}
+
+.modal-body {
+  padding: 24px;
+}
+
+.modal-footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* ===== Toolbar ===== */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.filter-group select {
+  padding: 8px 12px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--fg-secondary);
+  font-size: 0.82rem;
+  font-family: var(--font-body);
+  outline: none;
+  cursor: pointer;
+}
+
+.filter-group select:focus {
+  border-color: var(--accent);
+}
+
+.search-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 14px;
+  transition: var(--transition);
+}
+
+.search-input:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.search-input i {
+  color: var(--fg-muted);
+  font-size: 0.85rem;
+}
+
+.search-input input {
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--fg);
+  font-size: 0.85rem;
+  width: 200px;
+  font-family: var(--font-body);
+}
+
+.search-input input::placeholder { color: var(--fg-muted); }
+
+/* ===== Pagination ===== */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 0 0;
+  font-size: 0.82rem;
+  color: var(--fg-muted);
+}
+
+.pagination-btns {
+  display: flex;
+  gap: 4px;
+}
+
+.page-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--fg-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition);
+  font-size: 0.82rem;
+}
+
+.page-btn:hover { border-color: var(--accent); color: var(--accent); }
+.page-btn.active { background: var(--accent); color: #0f1410; border-color: var(--accent); font-weight: 600; }
+
+/* ===== Charts ===== */
+.chart-container {
+  position: relative;
+  height: 260px;
+}
+
+/* ===== Activity List ===== */
+.activity-list {
+  list-style: none;
+}
+
+.activity-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.activity-item:last-child { border-bottom: none; }
+
+.activity-icon {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+}
+
+.activity-icon.borrow { background: var(--info-dim); color: var(--info); }
+.activity-icon.return { background: var(--accent-glow); color: var(--accent); }
+.activity-icon.add { background: var(--warning-dim); color: var(--warning); }
+.activity-icon.overdue { background: var(--danger-dim); color: var(--danger); }
+
+.activity-text {
+  flex: 1;
+}
+
+.activity-text p {
+  font-size: 0.85rem;
+  color: var(--fg-secondary);
+  line-height: 1.5;
+}
+
+.activity-text p strong {
+  color: var(--fg);
+  font-weight: 500;
+}
+
+.activity-text small {
+  font-size: 0.75rem;
+  color: var(--fg-muted);
+  display: block;
+  margin-top: 3px;
+}
+
+/* ===== Quick Actions ===== */
+.quick-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.quick-action-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: var(--bg-card-hover);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition);
+  color: var(--fg-secondary);
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+}
+
+.quick-action-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-glow);
+  color: var(--fg);
+  transform: translateY(-1px);
+}
+
+.quick-action-btn i {
+  font-size: 1.1rem;
+  color: var(--accent);
+}
+
+/* ===== Toast ===== */
+.toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toast {
+  padding: 14px 20px;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  font-weight: 500;
+  box-shadow: var(--shadow-lg);
+  animation: toastIn 0.3s ease, toastOut 0.3s ease 2.7s forwards;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 280px;
+}
+
+.toast.success { background: #16a34a; color: #fff; }
+.toast.error { background: #dc2626; color: #fff; }
+.toast.warning { background: #d97706; color: #fff; }
+.toast.info { background: #2563eb; color: #fff; }
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(40px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes toastOut {
+  from { opacity: 1; }
+  to { opacity: 0; transform: translateY(-10px); }
+}
+
+/* ===== Empty State ===== */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--fg-muted);
+}
+
+.empty-state i {
+  font-size: 3rem;
+  margin-bottom: 16px;
+  opacity: 0.3;
+}
+
+.empty-state p {
+  font-size: 0.95rem;
+}
+
+/* ===== Overdue Alert ===== */
+.overdue-alert {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  background: var(--danger-dim);
+  border: 1px solid rgba(248, 113, 113, 0.2);
+  border-radius: var(--radius-sm);
+  margin-bottom: 20px;
+  font-size: 0.85rem;
+  color: var(--danger);
+}
+
+.overdue-alert i { font-size: 1.1rem; }
+
+/* ===== Responsive ===== */
+@media (max-width: 1200px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .dashboard-grid { grid-template-columns: 1fr; }
+  .dashboard-grid-3 { grid-template-columns: 1fr; }
+}
+
+/* ===== Tab Navigation ===== */
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0;
+}
+
+.tab-btn {
+  padding: 10px 18px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--fg-muted);
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-family: var(--font-body);
+  border-bottom: 2px solid transparent;
+  transition: var(--transition);
+  margin-bottom: -1px;
+}
+
+.tab-btn:hover { color: var(--fg-secondary); }
+.tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* ===== Confirm Dialog ===== */
+.confirm-content {
+  text-align: center;
+  padding: 20px 0;
+}
+
+.confirm-content i {
+  font-size: 3rem;
+  color: var(--warning);
+  margin-bottom: 16px;
+}
+
+.confirm-content p {
+  font-size: 0.95rem;
+  color: var(--fg-secondary);
+  line-height: 1.6;
+}
+
+.confirm-content .highlight {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+/* ===== Book Cover Placeholder ===== */
+.book-cover-sm {
+  width: 36px;
+  height: 48px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, var(--accent-glow), var(--info-dim));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.book-info-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.book-info-cell .title {
+  font-weight: 500;
+  color: var(--fg);
+}
+
+.book-info-cell .isbn {
+  font-size: 0.75rem;
+  color: var(--fg-muted);
+}
+
+/* ===== Reader avatar ===== */
+.reader-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.reader-avatar-sm {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.reader-cell .name {
+  font-weight: 500;
+  color: var(--fg);
+}
+
+.reader-cell .dept {
+  font-size: 0.75rem;
+  color: var(--fg-muted);
+}
+
+/* ===== Stat mini cards in dashboard ===== */
+.recent-returns {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.return-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--bg-card-hover);
+  border-radius: var(--radius-xs);
+  transition: var(--transition);
+}
+
+.return-item:hover {
+  background: var(--accent-glow);
+}
+
+.return-item .book-title {
+  font-size: 0.85rem;
+  color: var(--fg);
+  font-weight: 500;
+}
+
+.return-item .reader-name {
+  font-size: 0.78rem;
+  color: var(--fg-muted);
+}
+
+.return-item .return-date {
+  font-size: 0.78rem;
+  color: var(--accent);
+}
+</style>
+</head>
+<body>
+
+<div class="app-layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <div class="logo-icon"><i class="fas fa-book-open"></i></div>
+        <div class="logo-text">
+          <h1>智阅</h1>
+          <p>图书管理系统</p>
+        </div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">概览</div>
+        <div class="nav-item active" data-page="dashboard" onclick="navigateTo('dashboard')">
+          <i class="fas fa-th-large"></i> 工作台
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">业务管理</div>
+        <div class="nav-item" data-page="books" onclick="navigateTo('books')">
+          <i class="fas fa-book"></i> 图书采编
+        </div>
+        <div class="nav-item" data-page="readers" onclick="navigateTo('readers')">
+          <i class="fas fa-users"></i> 读者管理
+        </div>
+        <div class="nav-item" data-page="circulation" onclick="navigateTo('circulation')">
+          <i class="fas fa-exchange-alt"></i> 借阅流通
+          <span class="nav-badge" id="overdue-badge">0</span>
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">分析</div>
+        <div class="nav-item" data-page="statistics" onclick="navigateTo('statistics')">
+          <i class="fas fa-chart-bar"></i> 统计报表
+        </div>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar">管</div>
+        <div class="user-details">
+          <span>管理员</span>
+          <small>图书管理员</small>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h2 id="page-title">工作台</h2>
+        <div class="topbar-breadcrumb">首页 / <span id="breadcrumb-current">工作台</span></div>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-search">
+          <i class="fas fa-search"></i>
+          <input type="text" placeholder="全局搜索图书、读者..." id="global-search" onkeyup="handleGlobalSearch(event)">
+        </div>
+        <button class="topbar-btn" title="通知" onclick="showToast('暂无新通知', 'info')">
+          <i class="fas fa-bell"></i>
+          <span class="badge-dot" id="notif-dot" style="display:none;"></span>
+        </button>
+        <button class="topbar-btn" title="今日日期">
+          <i class="fas fa-calendar"></i>
+        </button>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <!-- ===== Dashboard Page ===== -->
+      <div class="page active" id="page-dashboard">
+        <div class="stats-grid" id="stats-grid"></div>
+        <div class="dashboard-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fas fa-chart-line" style="color:var(--accent);margin-right:8px;"></i>月度借阅趋势</h3>
+            </div>
+            <div class="card-body">
+              <div class="chart-container">
+                <canvas id="chart-monthly"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fas fa-clock" style="color:var(--info);margin-right:8px;"></i>最近动态</h3>
+            </div>
+            <div class="card-body">
+              <ul class="activity-list" id="activity-list"></ul>
+            </div>
+          </div>
+        </div>
+        <div class="dashboard-grid-3">
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fas fa-book" style="color:var(--warning);margin-right:8px;"></i>热门图书 TOP 5</h3>
+            </div>
+            <div class="card-body" id="top-books"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fas fa-exclamation-triangle" style="color:var(--danger);margin-right:8px;"></i>逾期未还</h3>
+            </div>
+            <div class="card-body" id="overdue-list"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fas fa-bolt" style="color:var(--accent);margin-right:8px;"></i>快捷操作</h3>
+            </div>
+            <div class="card-body">
+              <div class="quick-actions">
+                <button class="quick-action-btn" onclick="navigateTo('books');setTimeout(()=>openBookModal(),100);">
+                  <i class="fas fa-plus-circle"></i> 新书入库
+                </button>
+                <button class="quick-action-btn" onclick="navigateTo('readers');setTimeout(()=>openReaderModal(),100);">
+                  <i class="fas fa-user-plus"></i> 新增读者
+                </button>
+                <button class="quick-action-btn" onclick="navigateTo('circulation');setTimeout(()=>switchCircTab('borrow'),100);">
+                  <i class="fas fa-hand-holding"></i> 办理借书
+                </button>
+                <button class="quick-action-btn" onclick="navigateTo('circulation');setTimeout(()=>switchCircTab('return'),100);">
+                  <i class="fas fa-undo"></i> 办理还书
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== Books Page ===== -->
+      <div class="page" id="page-books">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <div class="search-input">
+              <i class="fas fa-search"></i>
+              <input type="text" placeholder="搜索书名、作者、ISBN..." id="book-search" oninput="renderBooks()">
+            </div>
+            <div class="filter-group">
+              <select id="book-category-filter" onchange="renderBooks()">
+                <option value="">全部分类</option>
+              </select>
+              <select id="book-status-filter" onchange="renderBooks()">
+                <option value="">全部状态</option>
+                <option value="在馆">在馆</option>
+                <option value="借出">借出</option>
+                <option value="维护">维护中</option>
+              </select>
+            </div>
+          </div>
+          <div class="toolbar-right">
+            <button class="btn btn-secondary" onclick="exportBooks()"><i class="fas fa-download"></i> 导出</button>
+            <button class="btn btn-primary" onclick="openBookModal()"><i class="fas fa-plus"></i> 新增图书</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>图书信息</th>
+                  <th>分类</th>
+                  <th>出版社</th>
+                  <th>入库日期</th>
+                  <th>状态</th>
+                  <th>借阅次数</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="books-tbody"></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="books-pagination"></div>
+        </div>
+      </div>
+
+      <!-- ===== Readers Page ===== -->
+      <div class="page" id="page-readers">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <div class="search-input">
+              <i class="fas fa-search"></i>
+              <input type="text" placeholder="搜索姓名、工号、部门..." id="reader-search" oninput="renderReaders()">
+            </div>
+            <div class="filter-group">
+              <select id="reader-type-filter" onchange="renderReaders()">
+                <option value="">全部类型</option>
+                <option value="正式员工">正式员工</option>
+                <option value="实习生">实习生</option>
+                <option value="管理层">管理层</option>
+              </select>
+              <select id="reader-status-filter" onchange="renderReaders()">
+                <option value="">全部状态</option>
+                <option value="正常">正常</option>
+                <option value="停用">停用</option>
+              </select>
+            </div>
+          </div>
+          <div class="toolbar-right">
+            <button class="btn btn-secondary" onclick="exportReaders()"><i class="fas fa-download"></i> 导出</button>
+            <button class="btn btn-primary" onclick="openReaderModal()"><i class="fas fa-plus"></i> 新增读者</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>读者信息</th>
+                  <th>类型</th>
+                  <th>部门</th>
+                  <th>注册日期</th>
+                  <th>借阅额度</th>
+                  <th>已借/总额度</th>
+                  <th>状态</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="readers-tbody"></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="readers-pagination"></div>
+        </div>
+      </div>
+
+      <!-- ===== Circulation Page ===== -->
+      <div class="page" id="page-circulation">
+        <div class="tabs">
+          <button class="tab-btn active" data-circ-tab="borrow" onclick="switchCircTab('borrow')">
+            <i class="fas fa-hand-holding" style="margin-right:6px;"></i>借书办理
+          </button>
+          <button class="tab-btn" data-circ-tab="return" onclick="switchCircTab('return')">
+            <i class="fas fa-undo" style="margin-right:6px;"></i>还书办理
+          </button>
+          <button class="tab-btn" data-circ-tab="records" onclick="switchCircTab('records')">
+            <i class="fas fa-list-alt" style="margin-right:6px;"></i>借阅记录
+          </button>
+          <button class="tab-btn" data-circ-tab="overdue" onclick="switchCircTab('overdue')">
+            <i class="fas fa-exclamation-circle" style="margin-right:6px;"></i>逾期管理
+          </button>
+        </div>
+
+        <!-- Borrow Tab -->
+        <div class="circ-tab" id="circ-borrow">
+          <div class="card">
+            <div class="card-header"><h3>办理借书</h3></div>
+            <div class="card-body">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">读者工号</label>
+                  <input type="text" class="form-input" id="borrow-reader-id" placeholder="输入工号查询读者" oninput="lookupReaderForBorrow()">
+                  <div id="borrow-reader-info" style="margin-top:8px;"></div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">图书编号 / ISBN</label>
+                  <input type="text" class="form-input" id="borrow-book-id" placeholder="输入编号或ISBN查询图书" oninput="lookupBookForBorrow()">
+                  <div id="borrow-book-info" style="margin-top:8px;"></div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">借阅天数</label>
+                <select class="form-select" id="borrow-days" style="max-width:200px;">
+                  <option value="7">7天</option>
+                  <option value="14">14天</option>
+                  <option value="30" selected>30天</option>
+                  <option value="60">60天</option>
+                  <option value="90">90天</option>
+                </select>
+              </div>
+              <div style="margin-top:20px;">
+                <button class="btn btn-primary" onclick="confirmBorrow()"><i class="fas fa-check"></i> 确认借出</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Return Tab -->
+        <div class="circ-tab" id="circ-return" style="display:none;">
+          <div class="card">
+            <div class="card-header"><h3>办理还书</h3></div>
+            <div class="card-body">
+              <div class="form-group">
+                <label class="form-label">图书编号 / ISBN</label>
+                <input type="text" class="form-input" id="return-book-id" placeholder="输入编号或ISBN查询借阅记录" oninput="lookupBookForReturn()" style="max-width:400px;">
+                <div id="return-book-info" style="margin-top:8px;"></div>
+              </div>
+              <div id="return-action" style="margin-top:20px;display:none;">
+                <button class="btn btn-primary" onclick="confirmReturn()"><i class="fas fa-check"></i> 确认归还</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Records Tab -->
+        <div class="circ-tab" id="circ-records" style="display:none;">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <div class="search-input">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="搜索书名、读者..." id="record-search" oninput="renderRecords()">
+              </div>
+              <div class="filter-group">
+                <select id="record-type-filter" onchange="renderRecords()">
+                  <option value="">全部类型</option>
+                  <option value="借出">借出</option>
+                  <option value="已还">已还</option>
+                  <option value="逾期">逾期</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>图书</th>
+                    <th>读者</th>
+                    <th>借出日期</th>
+                    <th>应还日期</th>
+                    <th>归还日期</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="records-tbody"></tbody>
+              </table>
+            </div>
+            <div class="pagination" id="records-pagination"></div>
+          </div>
+        </div>
+
+        <!-- Overdue Tab -->
+        <div class="circ-tab" id="circ-overdue" style="display:none;">
+          <div id="overdue-alert-box"></div>
+          <div class="card">
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>图书</th>
+                    <th>读者</th>
+                    <th>借出日期</th>
+                    <th>应还日期</th>
+                    <th>逾期天数</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="overdue-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== Statistics Page ===== -->
+      <div class="page" id="page-statistics">
+        <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:24px;" id="stats-summary"></div>
+        <div class="dashboard-grid" style="margin-bottom:24px;">
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fas fa-chart-pie" style="color:var(--accent);margin-right:8px;"></i>图书分类分布</h3>
+            </div>
+            <div class="card-body">
+              <div class="chart-container">
+                <canvas id="chart-category"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fas fa-chart-bar" style="color:var(--info);margin-right:8px;"></i>部门借阅排行</h3>
+            </div>
+            <div class="card-body">
+              <div class="chart-container">
+                <canvas id="chart-dept"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="dashboard-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fas fa-chart-area" style="color:var(--warning);margin-right:8px;"></i>借还趋势（近6个月）</h3>
+            </div>
+            <div class="card-body">
+              <div class="chart-container">
+                <canvas id="chart-trend"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fas fa-trophy" style="color:var(--accent);margin-right:8px;"></i>读者借阅排行 TOP 10</h3>
+            </div>
+            <div class="card-body">
+              <div class="table-wrapper">
+                <table>
+                  <thead>
+                    <tr><th>排名</th><th>读者</th><th>部门</th><th>借阅次数</th></tr>
+                  </thead>
+                  <tbody id="reader-ranking"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Modal: Add/Edit Book -->
+<div class="modal-overlay" id="modal-book">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-book-title">新增图书</h3>
+      <button class="modal-close" onclick="closeModal('modal-book')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="book-edit-id">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">书名 *</label>
+          <input type="text" class="form-input" id="book-title" placeholder="请输入书名">
+        </div>
+        <div class="form-group">
+          <label class="form-label">作者 *</label>
+          <input type="text" class="form-input" id="book-author" placeholder="请输入作者">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">ISBN</label>
+          <input type="text" class="form-input" id="book-isbn" placeholder="978-x-xxxx-xxxx-x">
+        </div>
+        <div class="form-group">
+          <label class="form-label">分类 *</label>
+          <select class="form-select" id="book-category">
+            <option value="">请选择分类</option>
+            <option value="文学">文学</option>
+            <option value="科技">科技</option>
+            <option value="经济">经济</option>
+            <option value="历史">历史</option>
+            <option value="哲学">哲学</option>
+            <option value="艺术">艺术</option>
+            <option value="教育">教育</option>
+            <option value="管理">管理</option>
+            <option value="法律">法律</option>
+            <option value="医学">医学</option>
+            <option value="其他">其他</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">出版社</label>
+          <input type="text" class="form-input" id="book-publisher" placeholder="请输入出版社">
+        </div>
+        <div class="form-group">
+          <label class="form-label">出版年份</label>
+          <input type="number" class="form-input" id="book-year" placeholder="2024">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">价格（元）</label>
+          <input type="number" class="form-input" id="book-price" placeholder="0.00" step="0.01">
+        </div>
+        <div class="form-group">
+          <label class="form-label">存放位置</label>
+          <input type="text" class="form-input" id="book-location" placeholder="如 A-01-03">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-book')">取消</button>
+      <button class="btn btn-primary" onclick="saveBook()"><i class="fas fa-save"></i> 保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Add/Edit Reader -->
+<div class="modal-overlay" id="modal-reader">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-reader-title">新增读者</h3>
+      <button class="modal-close" onclick="closeModal('modal-reader')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="reader-edit-id">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">姓名 *</label>
+          <input type="text" class="form-input" id="reader-name" placeholder="请输入姓名">
+        </div>
+        <div class="form-group">
+          <label class="form-label">工号 *</label>
+          <input type="text" class="form-input" id="reader-code" placeholder="如 EMP001">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">部门 *</label>
+          <select class="form-select" id="reader-dept">
+            <option value="">请选择部门</option>
+            <option value="技术研发部">技术研发部</option>
+            <option value="市场营销部">市场营销部</option>
+            <option value="人力资源部">人力资源部</option>
+            <option value="财务部">财务部</option>
+            <option value="行政管理部">行政管理部</option>
+            <option value="产品设计部">产品设计部</option>
+            <option value="运营部">运营部</option>
+            <option value="综合办公室">综合办公室</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">读者类型 *</label>
+          <select class="form-select" id="reader-type">
+            <option value="正式员工">正式员工</option>
+            <option value="管理层">管理层</option>
+            <option value="实习生">实习生</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">联系电话</label>
+          <input type="tel" class="form-input" id="reader-phone" placeholder="请输入手机号">
+        </div>
+        <div class="form-group">
+          <label class="form-label">借阅额度</label>
+          <input type="number" class="form-input" id="reader-limit" value="5" min="1" max="20">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">备注</label>
+        <input type="text" class="form-input" id="reader-note" placeholder="选填">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-reader')">取消</button>
+      <button class="btn btn-primary" onclick="saveReader()"><i class="fas fa-save"></i> 保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Confirm -->
+<div class="modal-overlay" id="modal-confirm">
+  <div class="modal" style="width:420px;">
+    <div class="modal-header">
+      <h3>操作确认</h3>
+      <button class="modal-close" onclick="closeModal('modal-confirm')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="confirm-content">
+        <i class="fas fa-exclamation-triangle"></i>
+        <p id="confirm-message"></p>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-confirm')">取消</button>
+      <button class="btn btn-danger" id="confirm-action-btn">确认</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// ==================== DATA LAYER ====================
+const DB_KEY = 'lib_system_data';
+
+function getDefaultData() {
+  return {
+    books: [
+      { id: 'B001', title: '三体', author: '刘慈欣', isbn: '978-7-5366-9293-0', category: '文学', publisher: '重庆出版社', year: 2008, price: 23.00, location: 'A-01-01', status: '在馆', borrowCount: 28, addDate: '2024-01-15' },
+      { id: 'B002', title: '百年孤独', author: '加西亚·马尔克斯', isbn: '978-7-5442-4528-0', category: '文学', publisher: '南海出版公司', year: 2011, price: 55.00, location: 'A-01-02', status: '借出', borrowCount: 19, addDate: '2024-01-15' },
+      { id: 'B003', title: '人工智能：一种现代方法', author: 'Stuart Russell', isbn: '978-7-302-47569-0', category: '科技', publisher: '清华大学出版社', year: 2020, price: 198.00, location: 'B-02-01', status: '在馆', borrowCount: 15, addDate: '2024-02-10' },
+      { id: 'B004', title: '经济学原理', author: '曼昆', isbn: '978-7-301-25601-0', category: '经济', publisher: '北京大学出版社', year: 2015, price: 88.00, location: 'C-01-01', status: '在馆', borrowCount: 22, addDate: '2024-02-10' },
+      { id: 'B005', title: '万历十五年', author: '黄仁宇', isbn: '978-7-108-00982-0', category: '历史', publisher: '生活·读书·新知三联书店', year: 2006, price: 25.00, location: 'D-01-01', status: '借出', borrowCount: 17, addDate: '2024-03-05' },
+      { id: 'B006', title: '设计心理学', author: '唐纳德·诺曼', isbn: '978-7-5086-4377-0', category: '艺术', publisher: '中信出版社', year: 2015, price: 45.00, location: 'E-01-01', status: '在馆', borrowCount: 12, addDate: '2024-03-05' },
+      { id: 'B007', title: '深度学习', author: 'Ian Goodfellow', isbn: '978-7-115-46170-1', category: '科技', publisher: '人民邮电出版社', year: 2017, price: 168.00, location: 'B-02-02', status: '在馆', borrowCount: 20, addDate: '2024-04-01' },
+      { id: 'B008', title: '活着', author: '余华', isbn: '978-7-5063-6693-0', category: '文学', publisher: '作家出版社', year: 2012, price: 28.00, location: 'A-01-03', status: '在馆', borrowCount: 31, addDate: '2024-04-01' },
+      { id: 'B009', title: '管理学', author: '斯蒂芬·罗宾斯', isbn: '978-7-115-47520-3', category: '管理', publisher: '人民邮电出版社', year: 2018, price: 85.00, location: 'F-01-01', status: '借出', borrowCount: 14, addDate: '2024-05-10' },
+      { id: 'B010', title: '中国哲学简史', author: '冯友兰', isbn: '978-7-301-04542-0', category: '哲学', publisher: '北京大学出版社', year: 2013, price: 35.00, location: 'G-01-01', status: '在馆', borrowCount: 10, addDate: '2024-05-10' },
+      { id: 'B011', title: '算法导论', author: 'Thomas Cormen', isbn: '978-7-111-40701-0', category: '科技', publisher: '机械工业出版社', year: 2013, price: 128.00, location: 'B-03-01', status: '在馆', borrowCount: 18, addDate: '2024-06-01' },
+      { id: 'B012', title: '红楼梦', author: '曹雪芹', isbn: '978-7-02-000220-0', category: '文学', publisher: '人民文学出版社', year: 2008, price: 59.70, location: 'A-02-01', status: '在馆', borrowCount: 25, addDate: '2024-06-01' },
+      { id: 'B013', title: '枪炮、病菌与钢铁', author: '贾雷德·戴蒙德', isbn: '978-7-208-13638-0', category: '历史', publisher: '上海译文出版社', year: 2016, price: 68.00, location: 'D-01-02', status: '在馆', borrowCount: 9, addDate: '2024-07-15' },
+      { id: 'B014', title: '教育的目的', author: '怀特海', isbn: '978-7-108-04606-1', category: '教育', publisher: '生活·读书·新知三联书店', year: 2012, price: 22.00, location: 'H-01-01', status: '在馆', borrowCount: 7, addDate: '2024-07-15' },
+      { id: 'B015', title: '民法典释义', author: '黄薇', isbn: '978-7-5197-4780-0', category: '法律', publisher: '法律出版社', year: 2020, price: 198.00, location: 'I-01-01', status: '维护', borrowCount: 5, addDate: '2024-08-01' },
+    ],
+    readers: [
+      { id: 'R001', name: '张明', code: 'EMP001', dept: '技术研发部', type: '正式员工', phone: '138****1234', limit: 5, status: '正常', registerDate: '2024-01-10', note: '' },
+      { id: 'R002', name: '李婷', code: 'EMP002', dept: '市场营销部', type: '正式员工', phone: '139****5678', limit: 5, status: '正常', registerDate: '2024-01-10', note: '' },
+      { id: 'R003', name: '王强', code: 'EMP003', dept: '技术研发部', type: '正式员工', phone: '137****9012', limit: 5, status: '正常', registerDate: '2024-02-05', note: '' },
+      { id: 'R004', name: '赵雪', code: 'EMP004', dept: '人力资源部', type: '管理层', phone: '136****3456', limit: 10, status: '正常', registerDate: '2024-02-05', note: '部门主管' },
+      { id: 'R005', name: '陈浩', code: 'EMP005', dept: '财务部', type: '正式员工', phone: '135****7890', limit: 5, status: '正常', registerDate: '2024-03-01', note: '' },
+      { id: 'R006', name: '刘芳', code: 'EMP006', dept: '产品设计部', type: '正式员工', phone: '134****2345', limit: 5, status: '正常', registerDate: '2024-03-15', note: '' },
+      { id: 'R007', name: '周杰', code: 'EMP007', dept: '运营部', type: '正式员工', phone: '133****6789', limit: 5, status: '正常', registerDate: '2024-04-01', note: '' },
+      { id: 'R008', name: '吴敏', code: 'EMP008', dept: '行政管理部', type: '正式员工', phone: '132****0123', limit: 5, status: '正常', registerDate: '2024-04-15', note: '' },
+      { id: 'R009', name: '孙磊', code: 'INT001', dept: '技术研发部', type: '实习生', phone: '131****4567', limit: 3, status: '正常', registerDate: '2024-09-01', note: '实习期至2025-03' },
+      { id: 'R010', name: '郑丽', code: 'INT002', dept: '市场营销部', type: '实习生', phone: '130****8901', limit: 3, status: '停用', registerDate: '2024-09-01', note: '已离职' },
+    ],
+    records: [
+      { id: 'RC001', bookId: 'B002', readerId: 'R001', borrowDate: '2025-04-20', dueDate: '2025-05-20', returnDate: null, status: '借出' },
+      { id: 'RC002', bookId: 'B005', readerId: 'R003', borrowDate: '2025-04-25', dueDate: '2025-05-25', returnDate: null, status: '借出' },
+      { id: 'RC003', bookId: 'B009', readerId: 'R002', borrowDate: '2025-03-15', dueDate: '2025-04-14', returnDate: null, status: '逾期' },
+      { id: 'RC004', bookId: 'B001', readerId: 'R004', borrowDate: '2025-04-01', dueDate: '2025-05-01', returnDate: '2025-04-28', status: '已还' },
+      { id: 'RC005', bookId: 'B008', readerId: 'R005', borrowDate: '2025-04-10', dueDate: '2025-05-10', returnDate: '2025-05-08', status: '已还' },
+      { id: 'RC006', bookId: 'B003', readerId: 'R006', borrowDate: '2025-03-01', dueDate: '2025-03-31', returnDate: '2025-03-30', status: '已还' },
+      { id: 'RC007', bookId: 'B007', readerId: 'R001', borrowDate: '2025-02-10', dueDate: '2025-03-12', returnDate: '2025-03-10', status: '已还' },
+      { id: 'RC008', bookId: 'B004', readerId: 'R007', borrowDate: '2025-01-15', dueDate: '2025-02-14', returnDate: '2025-02-14', status: '已还' },
+      { id: 'RC009', bookId: 'B012', readerId: 'R008', borrowDate: '2025-04-05', dueDate: '2025-05-05', returnDate: null, status: '逾期' },
+      { id: 'RC010', bookId: 'B001', readerId: 'R002', borrowDate: '2025-01-05', dueDate: '2025-02-04', returnDate: '2025-01-30', status: '已还' },
+      { id: 'RC011', bookId: 'B008', readerId: 'R003', borrowDate: '2024-12-01', dueDate: '2024-12-31', returnDate: '2024-12-28', status: '已还' },
+      { id: 'RC012', bookId: 'B011', readerId: 'R009', borrowDate: '2025-04-15', dueDate: '2025-05-15', returnDate: null, status: '借出' },
+    ],
+    nextBookId: 16,
+    nextReaderId: 11,
+    nextRecordId: 13,
+  };
+}
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(DB_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return getDefaultData();
+}
+
+function saveData(data) {
+  localStorage.setItem(DB_KEY, JSON.stringify(data));
+}
+
+let data = loadData();
+
+// ==================== UTILITIES ====================
+function today() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function daysBetween(d1, d2) {
+  return Math.ceil((new Date(d2) - new Date(d1)) / (1000*60*60*24));
+}
+
+function formatDate(d) {
+  if (!d) return '-';
+  return d;
+}
+
+function getBook(id) { return data.books.find(b => b.id === id); }
+function getReader(id) { return data.readers.find(r => r.id === id); }
+
+function genBookId() { return 'B' + String(data.nextBookId++).padStart(3, '0'); }
+function genReaderId() { return 'R' + String(data.nextReaderId++).padStart(3, '0'); }
+function genRecordId() { return 'RC' + String(data.nextRecordId++).padStart(3, '0'); }
+
+function showToast(msg, type='success') {
+  const c = document.getElementById('toast-container');
+  const icons = { success: 'fa-check-circle', error: 'fa-times-circle', warning: 'fa-exclamation-circle', info: 'fa-info-circle' };
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<i class="fas ${icons[type]}"></i> ${msg}`;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+function showConfirm(msg, callback) {
+  document.getElementById('confirm-message').innerHTML = msg;
+  const btn = document.getElementById('confirm-action-btn');
+  btn.onclick = () => { callback(); closeModal('modal-confirm'); };
+  openModal('modal-confirm');
+}
+
+const avatarColors = ['#4ade80','#60a5fa','#fbbf24','#f87171','#a78bfa','#fb923c','#2dd4bf','#f472b6'];
+function getAvatarColor(name) {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = name.charCodeAt(i) + ((h << 5) - h);
+  return avatarColors[Math.abs(h) % avatarColors.length];
+}
+
+// ==================== NAVIGATION ====================
+const pageTitles = {
+  dashboard: '工作台',
+  books: '图书采编',
+  readers: '读者管理',
+  circulation: '借阅流通',
+  statistics: '统计报表'
+};
+
+function navigateTo(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelector(`.nav-item[data-page="${page}"]`).classList.add('active');
+  document.getElementById('page-title').textContent = pageTitles[page];
+  document.getElementById('breadcrumb-current').textContent = pageTitles[page];
+
+  // Refresh page data
+  if (page === 'dashboard') renderDashboard();
+  if (page === 'books') renderBooks();
+  if (page === 'readers') renderReaders();
+  if (page === 'circulation') { renderRecords(); renderOverdueTab(); }
+  if (page === 'statistics') renderStatistics();
+}
+
+// ==================== DASHBOARD ====================
+let monthlyChart = null;
+
+function renderDashboard() {
+  const totalBooks = data.books.length;
+  const totalReaders = data.readers.filter(r => r.status === '正常').length;
+  const borrowed = data.records.filter(r => r.status === '借出' || r.status === '逾期').length;
+  const overdue = data.records.filter(r => r.status === '逾期').length;
+
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-card green">
+      <div class="stat-header">
+        <div class="stat-icon green"><i class="fas fa-book"></i></div>
+        <span class="stat-trend up"><i class="fas fa-arrow-up"></i> 12%</span>
+      </div>
+      <div class="stat-value">${totalBooks}</div>
+      <div class="stat-label">馆藏总量</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-header">
+        <div class="stat-icon blue"><i class="fas fa-users"></i></div>
+        <span class="stat-trend up"><i class="fas fa-arrow-up"></i> 5%</span>
+      </div>
+      <div class="stat-value">${totalReaders}</div>
+      <div class="stat-label">注册读者</div>
+    </div>
+    <div class="stat-card yellow">
+      <div class="stat-header">
+        <div class="stat-icon yellow"><i class="fas fa-hand-holding"></i></div>
+      </div>
+      <div class="stat-value">${borrowed}</div>
+      <div class="stat-label">当前借出</div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-header">
+        <div class="stat-icon red"><i class="fas fa-exclamation-triangle"></i></div>
+        ${overdue > 0 ? '<span class="stat-trend down"><i class="fas fa-arrow-up"></i> 需处理</span>' : ''}
+      </div>
+      <div class="stat-value">${overdue}</div>
+      <div class="stat-label">逾期未还</div>
+    </div>
+  `;
+
+  // Update overdue badge
+  const badge = document.getElementById('overdue-badge');
+  badge.textContent = overdue;
+  badge.style.display = overdue > 0 ? 'inline' : 'none';
+  document.getElementById('notif-dot').style.display = overdue > 0 ? 'block' : 'none';
+
+  // Monthly chart
+  renderMonthlyChart();
+
+  // Activity list
+  renderActivityList();
+
+  // Top books
+  renderTopBooks();
+
+  // Overdue list
+  renderOverdueList();
+}
+
+function renderMonthlyChart() {
+  const months = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+  const borrowData = new Array(12).fill(0);
+  const returnData = new Array(12).fill(0);
+
+  data.records.forEach(r => {
+    const m = parseInt(r.borrowDate.split('-')[1]) - 1;
+    if (m >= 0 && m < 12) borrowData[m]++;
+    if (r.returnDate) {
+      const rm = parseInt(r.returnDate.split('-')[1]) - 1;
+      if (rm >= 0 && rm < 12) returnData[rm]++;
+    }
+  });
+
+  const ctx = document.getElementById('chart-monthly').getContext('2d');
+  if (monthlyChart) monthlyChart.destroy();
+
+  monthlyChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: months,
+      datasets: [
+        {
+          label: '借出',
+          data: borrowData,
+          borderColor: '#4ade80',
+          backgroundColor: 'rgba(74, 222, 128, 0.1)',
+          fill: true,
+          tension: 0.4,
+          pointBackgroundColor: '#4ade80',
+          pointBorderColor: '#4ade80',
+          pointRadius: 4,
+          pointHoverRadius: 6,
+        },
+        {
+          label: '归还',
+          data: returnData,
+          borderColor: '#60a5fa',
+          backgroundColor: 'rgba(96, 165, 250, 0.1)',
+          fill: true,
+          tension: 0.4,
+          pointBackgroundColor: '#60a5fa',
+          pointBorderColor: '#60a5fa',
+          pointRadius: 4,
+          pointHoverRadius: 6,
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { labels: { color: '#9aaa9c', font: { family: 'Noto Sans SC' } } }
+      },
+      scales: {
+        x: { ticks: { color: '#5e6e60' }, grid: { color: 'rgba(42, 58, 44, 0.5)' } },
+        y: { ticks: { color: '#5e6e60', stepSize: 1 }, grid: { color: 'rgba(42, 58, 44, 0.5)' }, beginAtZero: true }
+      }
+    }
+  });
+}
+
+function renderActivityList() {
+  const recent = [...data.records].sort((a,b) => {
+    const da = a.returnDate || a.borrowDate;
+    const db = b.returnDate || b.borrowDate;
+    return db.localeCompare(da);
+  }).slice(0, 6);
+
+  const list = document.getElementById('activity-list');
+  list.innerHTML = recent.map(r => {
+    const book = getBook(r.bookId);
+    const reader = getReader(r.readerId);
+    const isReturn = r.status === '已还';
+    const isOverdue = r.status === '逾期';
+    const iconClass = isReturn ? 'return' : isOverdue ? 'overdue' : 'borrow';
+    const icon = isReturn ? 'fa-undo' : isOverdue ? 'fa-exclamation' : 'fa-hand-holding';
+    const date = isReturn ? r.returnDate : r.borrowDate;
+    const action = isReturn ? '归还了' : isOverdue ? '逾期未还' : '借阅了';
+    return `
+      <li class="activity-item">
+        <div class="activity-icon ${iconClass}"><i class="fas ${icon}"></i></div>
+        <div class="activity-text">
+          <p><strong>${reader?.name || '未知'}</strong> ${action} <strong>${book?.title || '未知'}</strong></p>
+          <small>${date}</small>
+        </div>
+      </li>
+    `;
+  }).join('');
+}
+
+function renderTopBooks() {
+  const top = [...data.books].sort((a,b) => b.borrowCount - a.borrowCount).slice(0, 5);
+  const maxCount = top[0]?.borrowCount || 1;
+  document.getElementById('top-books').innerHTML = top.map((b, i) => `
+    <div style="display:flex;align-items:center;gap:12px;padding:10px 0;${i < top.length-1 ? 'border-bottom:1px solid var(--border);':''}">
+      <span style="width:24px;height:24px;border-radius:6px;background:${i<3?'var(--accent-glow)':'var(--bg-card-hover)'};color:${i<3?'var(--accent)':'var(--fg-muted)'};display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;flex-shrink:0;">${i+1}</span>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:0.85rem;color:var(--fg);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${b.title}</div>
+        <div style="font-size:0.75rem;color:var(--fg-muted);">${b.author}</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:0.9rem;font-weight:600;color:var(--accent);">${b.borrowCount}</div>
+        <div style="font-size:0.7rem;color:var(--fg-muted);">次</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderOverdueList() {
+  const overdue = data.records.filter(r => r.status === '逾期');
+  if (overdue.length === 0) {
+    document.getElementById('overdue-list').innerHTML = '<div class="empty-state" style="padding:30px;"><i class="fas fa-check-circle"></i><p>暂无逾期记录</p></div>';
+    return;
+  }
+  document.getElementById('overdue-list').innerHTML = overdue.slice(0, 5).map(r => {
+    const book = getBook(r.bookId);
+    const reader = getReader(r.readerId);
+    const days = daysBetween(r.dueDate, today());
+    return `
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);">
+        <div>
+          <div style="font-size:0.85rem;color:var(--fg);font-weight:500;">${book?.title || '未知'}</div>
+          <div style="font-size:0.75rem;color:var(--fg-muted);">${reader?.name || '未知'} · 应还 ${r.dueDate}</div>
+        </div>
+        <span class="badge red">逾期${days}天</span>
+      </div>
+    `;
+  }).join('');
+}
+
+// ==================== BOOKS MODULE ====================
+let bookPage = 1;
+const BOOKS_PER_PAGE = 10;
+
+function renderBooks() {
+  const search = document.getElementById('book-search').value.toLowerCase();
+  const catFilter = document.getElementById('book-category-filter').value;
+  const statusFilter = document.getElementById('book-status-filter').value;
+
+  let filtered = data.books.filter(b => {
+    const matchSearch = !search || b.title.toLowerCase().includes(search) || b.author.toLowerCase().includes(search) || b.isbn.includes(search);
+    const matchCat = !catFilter || b.category === catFilter;
+    const matchStatus = !statusFilter || b.status === statusFilter;
+    return matchSearch && matchCat && matchStatus;
+  });
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / BOOKS_PER_PAGE));
+  if (bookPage > totalPages) bookPage = totalPages;
+  const start = (bookPage - 1) * BOOKS_PER_PAGE;
+  const pageData = filtered.slice(start, start + BOOKS_PER_PAGE);
+
+  const tbody = document.getElementById('books-tbody');
+  if (pageData.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><i class="fas fa-book"></i><p>暂无图书数据</p></div></td></tr>';
+  } else {
+    tbody.innerHTML = pageData.map(b => {
+      const statusClass = b.status === '在馆' ? 'green' : b.status === '借出' ? 'blue' : 'yellow';
+      return `
+        <tr>
+          <td>
+            <div class="book-info-cell">
+              <div class="book-cover-sm"><i class="fas fa-book"></i></div>
+              <div>
+                <div class="title">${b.title}</div>
+                <div class="isbn">${b.author} · ${b.isbn}</div>
+              </div>
+            </div>
+          </td>
+          <td><span class="badge gray">${b.category}</span></td>
+          <td>${b.publisher || '-'}</td>
+          <td>${b.addDate}</td>
+          <td><span class="badge ${statusClass}"><span class="badge-dot"></span>${b.status}</span></td>
+          <td>${b.borrowCount}</td>
+          <td>
+            <button class="btn btn-secondary btn-sm btn-icon" title="编辑" onclick="editBook('${b.id}')"><i class="fas fa-pen"></i></button>
+            <button class="btn btn-secondary btn-sm btn-icon" title="删除" onclick="deleteBook('${b.id}')"><i class="fas fa-trash"></i></button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  // Pagination
+  document.getElementById('books-pagination').innerHTML = `
+    <span>共 ${filtered.length} 条记录，第 ${bookPage}/${totalPages} 页</span>
+    <div class="pagination-btns">
+      <button class="page-btn" onclick="bookPage=1;renderBooks();" ${bookPage<=1?'disabled':''}><i class="fas fa-angle-double-left"></i></button>
+      <button class="page-btn" onclick="bookPage--;renderBooks();" ${bookPage<=1?'disabled':''}><i class="fas fa-angle-left"></i></button>
+      ${Array.from({length: Math.min(totalPages, 5)}, (_, i) => {
+        let p = bookPage <= 3 ? i+1 : bookPage + i - 2;
+        if (p > totalPages) p = totalPages - (4-i);
+        if (p < 1) p = i+1;
+        return `<button class="page-btn ${p===bookPage?'active':''}" onclick="bookPage=${p};renderBooks();">${p}</button>`;
+      }).join('')}
+      <button class="page-btn" onclick="bookPage++;renderBooks();" ${bookPage>=totalPages?'disabled':''}><i class="fas fa-angle-right"></i></button>
+      <button class="page-btn" onclick="bookPage=${totalPages};renderBooks();" ${bookPage>=totalPages?'disabled':''}><i class="fas fa-angle-double-right"></i></button>
+    </div>
+  `;
+
+  // Update category filter options
+  updateCategoryFilter();
+}
+
+function updateCategoryFilter() {
+  const select = document.getElementById('book-category-filter');
+  const current = select.value;
+  const cats = [...new Set(data.books.map(b => b.category))].sort();
+  select.innerHTML = '<option value="">全部分类</option>' + cats.map(c => `<option value="${c}" ${c===current?'selected':''}>${c}</option>`).join('');
+}
+
+function openBookModal(book) {
+  document.getElementById('modal-book-title').textContent = book ? '编辑图书' : '新增图书';
+  document.getElementById('book-edit-id').value = book ? book.id : '';
+  document.getElementById('book-title').value = book ? book.title : '';
+  document.getElementById('book-author').value = book ? book.author : '';
+  document.getElementById('book-isbn').value = book ? book.isbn : '';
+  document.getElementById('book-category').value = book ? book.category : '';
+  document.getElementById('book-publisher').value = book ? book.publisher : '';
+  document.getElementById('book-year').value = book ? book.year : '';
+  document.getElementById('book-price').value = book ? book.price : '';
+  document.getElementById('book-location').value = book ? book.location : '';
+  openModal('modal-book');
+}
+
+function saveBook() {
+  const title = document.getElementById('book-title').value.trim();
+  const author = document.getElementById('book-author').value.trim();
+  const category = document.getElementById('book-category').value;
+
+  if (!title || !author || !category) {
+    showToast('请填写必填字段（书名、作者、分类）', 'warning');
+    return;
+  }
+
+  const editId = document.getElementById('book-edit-id').value;
+  const bookData = {
+    title,
+    author,
+    isbn: document.getElementById('book-isbn').value.trim(),
+    category,
+    publisher: document.getElementById('book-publisher').value.trim(),
+    year: parseInt(document.getElementById('book-year').value) || null,
+    price: parseFloat(document.getElementById('book-price').value) || 0,
+    location: document.getElementById('book-location').value.trim(),
+  };
+
+  if (editId) {
+    const idx = data.books.findIndex(b => b.id === editId);
+    if (idx >= 0) Object.assign(data.books[idx], bookData);
+    showToast('图书信息已更新');
+  } else {
+    data.books.push({
+      id: genBookId(),
+      ...bookData,
+      status: '在馆',
+      borrowCount: 0,
+      addDate: today(),
+    });
+    showToast('图书入库成功');
+  }
+
+  saveData(data);
+  closeModal('modal-book');
+  renderBooks();
+}
+
+function editBook(id) {
+  const book = getBook(id);
+  if (book) openBookModal(book);
+}
+
+function deleteBook(id) {
+  const book = getBook(id);
+  if (!book) return;
+  const activeBorrow = data.records.find(r => r.bookId === id && (r.status === '借出' || r.status === '逾期'));
+  if (activeBorrow) {
+    showToast('该图书有未归还的借阅记录，无法删除', 'error');
+    return;
+  }
+  showConfirm(`确定要删除图书 <span class="highlight">《${book.title}》</span> 吗？此操作不可恢复。`, () => {
+    data.books = data.books.filter(b => b.id !== id);
+    data.records = data.records.filter(r => r.bookId !== id);
+    saveData(data);
+    renderBooks();
+    showToast('图书已删除');
+  });
+}
+
+function exportBooks() {
+  const csv = ['编号,书名,作者,ISBN,分类,出版社,出版年份,价格,位置,状态,借阅次数,入库日期'];
+  data.books.forEach(b => {
+    csv.push(`${b.id},${b.title},${b.author},${b.isbn},${b.category},${b.publisher},${b.year},${b.price},${b.location},${b.status},${b.borrowCount},${b.addDate}`);
+  });
+  downloadCSV(csv.join('\n'), '图书清单.csv');
+  showToast('导出成功');
+}
+
+// ==================== READERS MODULE ====================
+let readerPage = 1;
+const READERS_PER_PAGE = 10;
+
+function renderReaders() {
+  const search = document.getElementById('reader-search').value.toLowerCase();
+  const typeFilter = document.getElementById('reader-type-filter').value;
+  const statusFilter = document.getElementById('reader-status-filter').value;
+
+  let filtered = data.readers.filter(r => {
+    const matchSearch = !search || r.name.toLowerCase().includes(search) || r.code.toLowerCase().includes(search) || r.dept.toLowerCase().includes(search);
+    const matchType = !typeFilter || r.type === typeFilter;
+    const matchStatus = !statusFilter || r.status === statusFilter;
+    return matchSearch && matchType && matchStatus;
+  });
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / READERS_PER_PAGE));
+  if (readerPage > totalPages) readerPage = totalPages;
+  const start = (readerPage - 1) * READERS_PER_PAGE;
+  const pageData = filtered.slice(start, start + READERS_PER_PAGE);
+
+  const tbody = document.getElementById('readers-tbody');
+  if (pageData.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><i class="fas fa-users"></i><p>暂无读者数据</p></div></td></tr>';
+  } else {
+    tbody.innerHTML = pageData.map(r => {
+      const borrowed = data.records.filter(rec => rec.readerId === r.id && (rec.status === '借出' || rec.status === '逾期')).length;
+      const color = getAvatarColor(r.name);
+      const statusClass = r.status === '正常' ? 'green' : 'red';
+      return `
+        <tr>
+          <td>
+            <div class="reader-cell">
+              <div class="reader-avatar-sm" style="background:${color}22;color:${color};">${r.name[0]}</div>
+              <div>
+                <div class="name">${r.name}</div>
+                <div class="dept">${r.code}</div>
+              </div>
+            </div>
+          </td>
+          <td><span class="badge gray">${r.type}</span></td>
+          <td>${r.dept}</td>
+          <td>${r.registerDate}</td>
+          <td>${r.limit}本</td>
+          <td><span style="color:${borrowed >= r.limit ? 'var(--danger)' : 'var(--fg)'};font-weight:${borrowed >= r.limit ? '600' : '400'};">${borrowed} / ${r.limit}</span></td>
+          <td><span class="badge ${statusClass}"><span class="badge-dot"></span>${r.status}</span></td>
+          <td>
+            <button class="btn btn-secondary btn-sm btn-icon" title="编辑" onclick="editReader('${r.id}')"><i class="fas fa-pen"></i></button>
+            <button class="btn btn-secondary btn-sm btn-icon" title="${r.status==='正常'?'停用':'启用'}" onclick="toggleReaderStatus('${r.id}')"><i class="fas fa-${r.status==='正常'?'ban':'check'}"></i></button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('readers-pagination').innerHTML = `
+    <span>共 ${filtered.length} 条记录，第 ${readerPage}/${totalPages} 页</span>
+    <div class="pagination-btns">
+      <button class="page-btn" onclick="readerPage=1;renderReaders();" ${readerPage<=1?'disabled':''}><i class="fas fa-angle-double-left"></i></button>
+      <button class="page-btn" onclick="readerPage--;renderReaders();" ${readerPage<=1?'disabled':''}><i class="fas fa-angle-left"></i></button>
+      ${Array.from({length: Math.min(totalPages, 5)}, (_, i) => {
+        let p = readerPage <= 3 ? i+1 : readerPage + i - 2;
+        if (p > totalPages) p = totalPages - (4-i);
+        if (p < 1) p = i+1;
+        return `<button class="page-btn ${p===readerPage?'active':''}" onclick="readerPage=${p};renderReaders();">${p}</button>`;
+      }).join('')}
+      <button class="page-btn" onclick="readerPage++;renderReaders();" ${readerPage>=totalPages?'disabled':''}><i class="fas fa-angle-right"></i></button>
+      <button class="page-btn" onclick="readerPage=${totalPages};renderReaders();" ${readerPage>=totalPages?'disabled':''}><i class="fas fa-angle-double-right"></i></button>
+    </div>
+  `;
+}
+
+function openReaderModal(reader) {
+  document.getElementById('modal-reader-title').textContent = reader ? '编辑读者' : '新增读者';
+  document.getElementById('reader-edit-id').value = reader ? reader.id : '';
+  document.getElementById('reader-name').value = reader ? reader.name : '';
+  document.getElementById('reader-code').value = reader ? reader.code : '';
+  document.getElementById('reader-dept').value = reader ? reader.dept : '';
+  document.getElementById('reader-type').value = reader ? reader.type : '正式员工';
+  document.getElementById('reader-phone').value = reader ? reader.phone : '';
+  document.getElementById('reader-limit').value = reader ? reader.limit : 5;
+  document.getElementById('reader-note').value = reader ? reader.note : '';
+  openModal('modal-reader');
+}
+
+function saveReader() {
+  const name = document.getElementById('reader-name').value.trim();
+  const code = document.getElementById('reader-code').value.trim();
+  const dept = document.getElementById('reader-dept').value;
+
+  if (!name || !code || !dept) {
+    showToast('请填写必填字段（姓名、工号、部门）', 'warning');
+    return;
+  }
+
+  const editId = document.getElementById('reader-edit-id').value;
+  const readerData = {
+    name,
+    code,
+    dept,
+    type: document.getElementById('reader-type').value,
+    phone: document.getElementById('reader-phone').value.trim(),
+    limit: parseInt(document.getElementById('reader-limit').value) || 5,
+    note: document.getElementById('reader-note').value.trim(),
+  };
+
+  if (editId) {
+    const idx = data.readers.findIndex(r => r.id === editId);
+    if (idx >= 0) Object.assign(data.readers[idx], readerData);
+    showToast('读者信息已更新');
+  } else {
+    // Check duplicate code
+    if (data.readers.some(r => r.code === code)) {
+      showToast('该工号已存在', 'error');
+      return;
+    }
+    data.readers.push({
+      id: genReaderId(),
+      ...readerData,
+      status: '正常',
+      registerDate: today(),
+    });
+    showToast('读者注册成功');
+  }
+
+  saveData(data);
+  closeModal('modal-reader');
+  renderReaders();
+}
+
+function editReader(id) {
+  const reader = getReader(id);
+  if (reader) openReaderModal(reader);
+}
+
+function toggleReaderStatus(id) {
+  const reader = getReader(id);
+  if (!reader) return;
+  const newStatus = reader.status === '正常' ? '停用' : '正常';
+  const action = newStatus === '停用' ? '停用' : '启用';
+  showConfirm(`确定要${action}读者 <span class="highlight">${reader.name}</span> 吗？`, () => {
+    reader.status = newStatus;
+    saveData(data);
+    renderReaders();
+    showToast(`读者已${action}`);
+  });
+}
+
+function exportReaders() {
+  const csv = ['编号,姓名,工号,部门,类型,电话,借阅额度,状态,注册日期,备注'];
+  data.readers.forEach(r => {
+    csv.push(`${r.id},${r.name},${r.code},${r.dept},${r.type},${r.phone},${r.limit},${r.status},${r.registerDate},${r.note}`);
+  });
+  downloadCSV(csv.join('\n'), '读者清单.csv');
+  showToast('导出成功');
+}
+
+// ==================== CIRCULATION MODULE ====================
+let selectedBorrowReader = null;
+let selectedBorrowBook = null;
+let selectedReturnRecord = null;
+
+function switchCircTab(tab) {
+  document.querySelectorAll('.circ-tab').forEach(t => t.style.display = 'none');
+  document.getElementById('circ-' + tab).style.display = 'block';
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.tab-btn[data-circ-tab="${tab}"]`).classList.add('active');
+
+  if (tab === 'records') renderRecords();
+  if (tab === 'overdue') renderOverdueTab();
+}
+
+function lookupReaderForBorrow() {
+  const q = document.getElementById('borrow-reader-id').value.trim();
+  const info = document.getElementById('borrow-reader-info');
+  selectedBorrowReader = null;
+
+  if (!q) { info.innerHTML = ''; return; }
+
+  const reader = data.readers.find(r => r.code === q || r.name.includes(q));
+  if (!reader) {
+    info.innerHTML = '<span style="color:var(--danger);font-size:0.82rem;"><i class="fas fa-times-circle"></i> 未找到读者</span>';
+    return;
+  }
+
+  if (reader.status !== '正常') {
+    info.innerHTML = '<span style="color:var(--danger);font-size:0.82rem;"><i class="fas fa-times-circle"></i> 该读者已停用</span>';
+    return;
+  }
+
+  const borrowed = data.records.filter(r => r.readerId === reader.id && (r.status === '借出' || r.status === '逾期')).length;
+  const color = getAvatarColor(reader.name);
+
+  info.innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--bg-card);border-radius:var(--radius-sm);border:1px solid var(--border);">
+      <div class="reader-avatar-sm" style="background:${color}22;color:${color};width:36px;height:36px;font-size:0.85rem;">${reader.name[0]}</div>
+      <div>
+        <div style="font-size:0.88rem;color:var(--fg);font-weight:500;">${reader.name} <span style="color:var(--fg-muted);font-weight:400;">· ${reader.dept}</span></div>
+        <div style="font-size:0.78rem;color:${borrowed >= reader.limit ? 'var(--danger)' : 'var(--fg-muted)'};">已借 ${borrowed}/${reader.limit} 本</div>
+      </div>
+    </div>
+  `;
+  selectedBorrowReader = reader;
+}
+
+function lookupBookForBorrow() {
+  const q = document.getElementById('borrow-book-id').value.trim();
+  const info = document.getElementById('borrow-book-info');
+  selectedBorrowBook = null;
+
+  if (!q) { info.innerHTML = ''; return; }
+
+  const book = data.books.find(b => b.id === q || b.isbn === q || b.title.includes(q));
+  if (!book) {
+    info.innerHTML = '<span style="color:var(--danger);font-size:0.82rem;"><i class="fas fa-times-circle"></i> 未找到图书</span>';
+    return;
+  }
+
+  if (book.status !== '在馆') {
+    info.innerHTML = `<span style="color:var(--warning);font-size:0.82rem;"><i class="fas fa-exclamation-circle"></i> 该图书当前状态：${book.status}</span>`;
+    return;
+  }
+
+  info.innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--bg-card);border-radius:var(--radius-sm);border:1px solid var(--border);">
+      <div class="book-cover-sm" style="width:36px;height:48px;"><i class="fas fa-book"></i></div>
+      <div>
+        <div style="font-size:0.88rem;color:var(--fg);font-weight:500;">${book.title}</div>
+        <div style="font-size:0.78rem;color:var(--fg-muted);">${book.author} · ${book.category} · ${book.location}</div>
+      </div>
+    </div>
+  `;
+  selectedBorrowBook = book;
+}
+
+function confirmBorrow() {
+  if (!selectedBorrowReader) { showToast('请先选择读者', 'warning'); return; }
+  if (!selectedBorrowBook) { showToast('请先选择图书', 'warning'); return; }
+
+  const borrowed = data.records.filter(r => r.readerId === selectedBorrowReader.id && (r.status === '借出' || r.status === '逾期')).length;
+  if (borrowed >= selectedBorrowReader.limit) {
+    showToast('该读者借阅额度已满', 'error');
+    return;
+  }
+
+  const days = parseInt(document.getElementById('borrow-days').value);
+  const dueDate = new Date();
+  dueDate.setDate(dueDate.getDate() + days);
+
+  const record = {
+    id: genRecordId(),
+    bookId: selectedBorrowBook.id,
+    readerId: selectedBorrowReader.id,
+    borrowDate: today(),
+    dueDate: dueDate.toISOString().split('T')[0],
+    returnDate: null,
+    status: '借出',
+  };
+
+  data.records.push(record);
+  selectedBorrowBook.status = '借出';
+  selectedBorrowBook.borrowCount++;
+  saveData(data);
+
+  // Reset form
+  document.getElementById('borrow-reader-id').value = '';
+  document.getElementById('borrow-book-id').value = '';
+  document.getElementById('borrow-reader-info').innerHTML = '';
+  document.getElementById('borrow-book-info').innerHTML = '';
+  selectedBorrowReader = null;
+  selectedBorrowBook = null;
+
+  showToast(`《${selectedBorrowBook?.title || '图书'}》借出成功`);
+  // Re-fetch since we nulled it
+  renderDashboard();
+}
+
+function lookupBookForReturn() {
+  const q = document.getElementById('return-book-id').value.trim();
+  const info = document.getElementById('return-book-info');
+  const action = document.getElementById('return-action');
+  selectedReturnRecord = null;
+  action.style.display = 'none';
+
+  if (!q) { info.innerHTML = ''; return; }
+
+  const book = data.books.find(b => b.id === q || b.isbn === q || b.title.includes(q));
+  if (!book) {
+    info.innerHTML = '<span style="color:var(--danger);font-size:0.82rem;"><i class="fas fa-times-circle"></i> 未找到图书</span>';
+    return;
+  }
+
+  const activeRecord = data.records.find(r => r.bookId === book.id && (r.status === '借出' || r.status === '逾期'));
+  if (!activeRecord) {
+    info.innerHTML = '<span style="color:var(--warning);font-size:0.82rem;"><i class="fas fa-info-circle"></i> 该图书无在借记录</span>';
+    return;
+  }
+
+  const reader = getReader(activeRecord.readerId);
+  const isOverdue = activeRecord.status === '逾期';
+  const overdueDays = isOverdue ? daysBetween(activeRecord.dueDate, today()) : 0;
+
+  info.innerHTML = `
+    <div style="padding:12px;background:var(--bg-card);border-radius:var(--radius-sm);border:1px solid ${isOverdue ? 'rgba(248,113,113,0.3)' : 'var(--border)'};">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+        <div class="book-cover-sm"><i class="fas fa-book"></i></div>
+        <div>
+          <div style="font-size:0.88rem;color:var(--fg);font-weight:500;">${book.title}</div>
+          <div style="font-size:0.78rem;color:var(--fg-muted);">${book.author}</div>
+        </div>
+      </div>
+      <div style="font-size:0.82rem;color:var(--fg-secondary);margin-bottom:6px;">
+        <i class="fas fa-user" style="margin-right:4px;"></i> 借阅人：${reader?.name || '未知'} · ${reader?.dept || ''}
+      </div>
+      <div style="font-size:0.82rem;color:var(--fg-secondary);margin-bottom:6px;">
+        <i class="fas fa-calendar" style="margin-right:4px;"></i> 借出：${activeRecord.borrowDate} → 应还：${activeRecord.dueDate}
+      </div>
+      ${isOverdue ? `<div style="font-size:0.82rem;color:var(--danger);"><i class="fas fa-exclamation-triangle" style="margin-right:4px;"></i> 已逾期 ${overdueDays} 天</div>` : ''}
+    </div>
+  `;
+  selectedReturnRecord = activeRecord;
+  action.style.display = 'block';
+}
+
+function confirmReturn() {
+  if (!selectedReturnRecord) { showToast('请先查询借阅记录', 'warning'); return; }
+
+  selectedReturnRecord.returnDate = today();
+  selectedReturnRecord.status = '已还';
+
+  const book = getBook(selectedReturnRecord.bookId);
+  if (book) book.status = '在馆';
+
+  saveData(data);
+
+  document.getElementById('return-book-id').value = '';
+  document.getElementById('return-book-info').innerHTML = '';
+  document.getElementById('return-action').style.display = 'none';
+  selectedReturnRecord = null;
+
+  showToast('归还成功');
+}
+
+// Records
+let recordPage = 1;
+const RECORDS_PER_PAGE = 10;
+
+function renderRecords() {
+  const search = document.getElementById('record-search').value.toLowerCase();
+  const typeFilter = document.getElementById('record-type-filter').value;
+
+  let filtered = data.records.filter(r => {
+    const book = getBook(r.bookId);
+    const reader = getReader(r.readerId);
+    const matchSearch = !search || (book?.title || '').toLowerCase().includes(search) || (reader?.name || '').toLowerCase().includes(search);
+    const matchType = !typeFilter || r.status === typeFilter;
+    return matchSearch && matchType;
+  });
+
+  filtered.sort((a, b) => {
+    const da = a.returnDate || a.borrowDate;
+    const db = b.returnDate || b.borrowDate;
+    return db.localeCompare(da);
+  });
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / RECORDS_PER_PAGE));
+  if (recordPage > totalPages) recordPage = totalPages;
+  const start = (recordPage - 1) * RECORDS_PER_PAGE;
+  const pageData = filtered.slice(start, start + RECORDS_PER_PAGE);
+
+  const tbody = document.getElementById('records-tbody');
+  if (pageData.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><i class="fas fa-list-alt"></i><p>暂无借阅记录</p></div></td></tr>';
+  } else {
+    tbody.innerHTML = pageData.map(r => {
+      const book = getBook(r.bookId);
+      const reader = getReader(r.readerId);
+      const statusClass = r.status === '已还' ? 'green' : r.status === '逾期' ? 'red' : 'blue';
+      return `
+        <tr>
+          <td><div class="book-info-cell"><div class="book-cover-sm"><i class="fas fa-book"></i></div><div><div class="title">${book?.title || '未知'}</div></div></div></td>
+          <td>${reader?.name || '未知'}</td>
+          <td>${r.borrowDate}</td>
+          <td>${r.dueDate}</td>
+          <td>${formatDate(r.returnDate)}</td>
+          <td><span class="badge ${statusClass}"><span class="badge-dot"></span>${r.status}</span></td>
+          <td>
+            ${r.status !== '已还' ? `<button class="btn btn-primary btn-sm" onclick="quickReturn('${r.id}')"><i class="fas fa-undo"></i> 归还</button>` : '-'}
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('records-pagination').innerHTML = `
+    <span>共 ${filtered.length} 条记录，第 ${recordPage}/${totalPages} 页</span>
+    <div class="pagination-btns">
+      <button class="page-btn" onclick="recordPage=1;renderRecords();" ${recordPage<=1?'disabled':''}><i class="fas fa-angle-double-left"></i></button>
+      <button class="page-btn" onclick="recordPage--;renderRecords();" ${recordPage<=1?'disabled':''}><i class="fas fa-angle-left"></i></button>
+      ${Array.from({length: Math.min(totalPages, 5)}, (_, i) => {
+        let p = recordPage <= 3 ? i+1 : recordPage + i - 2;
+        if (p > totalPages) p = totalPages - (4-i);
+        if (p < 1) p = i+1;
+        return `<button class="page-btn ${p===recordPage?'active':''}" onclick="recordPage=${p};renderRecords();">${p}</button>`;
+      }).join('')}
+      <button class="page-btn" onclick="recordPage++;renderRecords();" ${recordPage>=totalPages?'disabled':''}><i class="fas fa-angle-right"></i></button>
+    </div>
+  `;
+}
+
+function quickReturn(recordId) {
+  const record = data.records.find(r => r.id === recordId);
+  if (!record) return;
+  record.returnDate = today();
+  record.status = '已还';
+  const book = getBook(record.bookId);
+  if (book) book.status = '在馆';
+  saveData(data);
+  renderRecords();
+  showToast('归还成功');
+}
+
+// Overdue Tab
+function renderOverdueTab() {
+  const overdue = data.records.filter(r => r.status === '逾期');
+
+  const alertBox = document.getElementById('overdue-alert-box');
+  if (overdue.length > 0) {
+    alertBox.innerHTML = `<div class="overdue-alert"><i class="fas fa-exclamation-triangle"></i> 当前有 <strong>${overdue.length}</strong> 条逾期记录需要处理，请及时联系读者归还。</div>`;
+  } else {
+    alertBox.innerHTML = '';
+  }
+
+  const tbody = document.getElementById('overdue-tbody');
+  if (overdue.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><i class="fas fa-check-circle"></i><p>暂无逾期记录</p></div></td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = overdue.map(r => {
+    const book = getBook(r.bookId);
+    const reader = getReader(r.readerId);
+    const days = daysBetween(r.dueDate, today());
+    return `
+      <tr>
+        <td><div class="book-info-cell"><div class="book-cover-sm"><i class="fas fa-book"></i></div><div><div class="title">${book?.title || '未知'}</div></div></div></td>
+        <td>${reader?.name || '未知'}<br><small style="color:var(--fg-muted);">${reader?.phone || ''}</small></td>
+        <td>${r.borrowDate}</td>
+        <td>${r.dueDate}</td>
+        <td><span class="badge red">逾期 ${days} 天</span></td>
+        <td><button class="btn btn-primary btn-sm" onclick="quickReturn('${r.id}');renderOverdueTab();"><i class="fas fa-undo"></i> 归还</button></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+// ==================== STATISTICS MODULE ====================
+let chartCategory = null, chartDept = null, chartTrend = null;
+
+function renderStatistics() {
+  // Summary stats
+  const totalBorrows = data.records.length;
+  const activeReaders = new Set(data.records.map(r => r.readerId)).size;
+  const avgBorrow = totalBorrows > 0 ? (totalBorrows / data.readers.filter(r=>r.status==='正常').length).toFixed(1) : 0;
+
+  document.getElementById('stats-summary').innerHTML = `
+    <div class="stat-card green">
+      <div class="stat-header"><div class="stat-icon green"><i class="fas fa-chart-line"></i></div></div>
+      <div class="stat-value">${totalBorrows}</div>
+      <div class="stat-label">累计借阅次数</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-header"><div class="stat-icon blue"><i class="fas fa-user-check"></i></div></div>
+      <div class="stat-value">${activeReaders}</div>
+      <div class="stat-label">活跃读者数</div>
+    </div>
+    <div class="stat-card yellow">
+      <div class="stat-header"><div class="stat-icon yellow"><i class="fas fa-calculator"></i></div></div>
+      <div class="stat-value">${avgBorrow}</div>
+      <div class="stat-label">人均借阅次数</div>
+    </div>
+  `;
+
+  renderCategoryChart();
+  renderDeptChart();
+  renderTrendChart();
+  renderReaderRanking();
+}
+
+function renderCategoryChart() {
+  const catMap = {};
+  data.books.forEach(b => { catMap[b.category] = (catMap[b.category] || 0) + 1; });
+  const labels = Object.keys(catMap);
+  const values = Object.values(catMap);
+  const colors = ['#4ade80','#60a5fa','#fbbf24','#f87171','#a78bfa','#fb923c','#2dd4bf','#f472b6','#818cf8','#34d399','#facc15'];
+
+  const ctx = document.getElementById('chart-category').getContext('2d');
+  if (chartCategory) chartCategory.destroy();
+  chartCategory = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels,
+      datasets: [{ data: values, backgroundColor: colors.slice(0, labels.length), borderWidth: 0, hoverOffset: 8 }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '60%',
+      plugins: {
+        legend: { position: 'right', labels: { color: '#9aaa9c', font: { family: 'Noto Sans SC', size: 12 }, padding: 12 } }
+      }
+    }
+  });
+}
+
+function renderDeptChart() {
+  const deptMap = {};
+  data.records.forEach(r => {
+    const reader = getReader(r.readerId);
+    if (reader) deptMap[reader.dept] = (deptMap[reader.dept] || 0) + 1;
+  });
+  const sorted = Object.entries(deptMap).sort((a,b) => b[1] - a[1]);
+
+  const ctx = document.getElementById('chart-dept').getContext('2d');
+  if (chartDept) chartDept.destroy();
+  chartDept = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: sorted.map(s => s[0]),
+      datasets: [{
+        label: '借阅次数',
+        data: sorted.map(s => s[1]),
+        backgroundColor: 'rgba(74, 222, 128, 0.6)',
+        borderColor: '#4ade80',
+        borderWidth: 1,
+        borderRadius: 6,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      indexAxis: 'y',
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: '#5e6e60' }, grid: { color: 'rgba(42, 58, 44, 0.5)' }, beginAtZero: true },
+        y: { ticks: { color: '#9aaa9c', font: { family: 'Noto Sans SC', size: 11 } }, grid: { display: false } }
+      }
+    }
+  });
+}
+
+function renderTrendChart() {
+  const months = [];
+  const now = new Date();
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    months.push({ label: `${d.getMonth()+1}月`, year: d.getFullYear(), month: d.getMonth()+1 });
+  }
+
+  const borrowData = months.map(m => data.records.filter(r => {
+    const d = new Date(r.borrowDate);
+    return d.getFullYear() === m.year && d.getMonth()+1 === m.month;
+  }).length);
+
+  const returnData = months.map(m => data.records.filter(r => {
+    if (!r.returnDate) return false;
+    const d = new Date(r.returnDate);
+    return d.getFullYear() === m.year && d.getMonth()+1 === m.month;
+  }).length);
+
+  const ctx = document.getElementById('chart-trend').getContext('2d');
+  if (chartTrend) chartTrend.destroy();
+  chartTrend = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: months.map(m => m.label),
+      datasets: [
+        { label: '借出', data: borrowData, backgroundColor: 'rgba(74, 222, 128, 0.7)', borderRadius: 6 },
+        { label: '归还', data: returnData, backgroundColor: 'rgba(96, 165, 250, 0.7)', borderRadius: 6 }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: '#9aaa9c', font: { family: 'Noto Sans SC' } } } },
+      scales: {
+        x: { ticks: { color: '#5e6e60' }, grid: { display: false } },
+        y: { ticks: { color: '#5e6e60', stepSize: 1 }, grid: { color: 'rgba(42, 58, 44, 0.5)' }, beginAtZero: true }
+      }
+    }
+  });
+}
+
+function renderReaderRanking() {
+  const rankMap = {};
+  data.records.forEach(r => { rankMap[r.readerId] = (rankMap[r.readerId] || 0) + 1; });
+  const sorted = Object.entries(rankMap).sort((a,b) => b[1] - a[1]).slice(0, 10);
+
+  document.getElementById('reader-ranking').innerHTML = sorted.map(([rid, count], i) => {
+    const reader = getReader(rid);
+    const color = getAvatarColor(reader?.name || '?');
+    const medal = i < 3 ? ['🥇','🥈','🥉'][i] : `<span style="color:var(--fg-muted);">${i+1}</span>`;
+    return `
+      <tr>
+        <td style="text-align:center;font-size:1rem;">${medal}</td>
+        <td>
+          <div class="reader-cell">
+            <div class="reader-avatar-sm" style="background:${color}22;color:${color};">${(reader?.name||'?')[0]}</div>
+            <span class="name">${reader?.name || '未知'}</span>
+          </div>
+        </td>
+        <td>${reader?.dept || '-'}</td>
+        <td><span style="color:var(--accent);font-weight:600;">${count}</span> 次</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+// ==================== GLOBAL SEARCH ====================
+function handleGlobalSearch(e) {
+  if (e.key !== 'Enter') return;
+  const q = e.target.value.trim().toLowerCase();
+  if (!q) return;
+
+  // Try to find in books first
+  const book = data.books.find(b => b.title.toLowerCase().includes(q) || b.isbn.includes(q) || b.author.toLowerCase().includes(q));
+  if (book) {
+    navigateTo('books');
+    document.getElementById('book-search').value = q;
+    renderBooks();
+    return;
+  }
+
+  // Try readers
+  const reader = data.readers.find(r => r.name.toLowerCase().includes(q) || r.code.toLowerCase().includes(q));
+  if (reader) {
+    navigateTo('readers');
+    document.getElementById('reader-search').value = q;
+    renderReaders();
+    return;
+  }
+
+  showToast('未找到匹配结果', 'info');
+}
+
+// ==================== CSV DOWNLOAD ====================
+function downloadCSV(content, filename) {
+  const BOM = '\uFEFF';
+  const blob = new Blob([BOM + content], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
+// ==================== INIT ====================
+function init() {
+  // Update overdue records
+  data.records.forEach(r => {
+    if (r.status === '借出' && r.dueDate < today()) {
+      r.status = '逾期';
+    }
+  });
+  saveData(data);
+
+  renderDashboard();
+}
+
+init();
+</script>
+</body>
+</html>
